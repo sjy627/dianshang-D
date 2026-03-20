@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+
+{% block title %}数据分析 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-graph-up"></i> 数据分析仪表盘</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'sales:index' %}">首页</a></li>
+            <li class="breadcrumb-item active">数据分析</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="filter-card">
+    <form method="get" class="row g-3">
+        <div class="col-md-2">
+            <label class="form-label">开始日期</label>
+            {{ filter_form.start_date }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">结束日期</label>
+            {{ filter_form.end_date }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">商品类别</label>
+            {{ filter_form.product_category }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">省份</label>
+            {{ filter_form.province }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">&nbsp;</label>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> 分析
+                </button>
+                <a href="{% url 'sales:analysis_dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="stat-card sales">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">总销售额</div>
+                    <div class="stat-value">¥{{ summary.total_sales|floatformat:2 }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="bi bi-currency-yen"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="stat-card orders">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">总订单数</div>
+                    <div class="stat-value">{{ summary.total_orders }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="bi bi-bag-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="stat-card users">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">总用户数</div>
+                    <div class="stat-value">{{ summary.total_users }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="stat-card avg">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">平均客单价</div>
+                    <div class="stat-value">¥{{ summary.avg_order_value|floatformat:2 }}</div>
+                </div>
+                <div class="stat-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="chart-container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="chart-title mb-0"><i class="bi bi-graph-up"></i> 销售趋势</h5>
+                <a href="{% url 'sales:chart_download' %}?type=trend" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-download"></i> 下载
+                </a>
+            </div>
+            {% if trend_chart %}
+            <img src="data:image/png;base64,{{ trend_chart }}" alt="销售趋势图" class="img-fluid">
+            {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-bar-chart fs-1"></i>
+                <p class="mt-2">暂无数据</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="chart-container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="chart-title mb-0"><i class="bi bi-pie-chart"></i> 支付方式</h5>
+                <a href="{% url 'sales:chart_download' %}?type=payment" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-download"></i>
+                </a>
+            </div>
+            {% if payment_chart %}
+            <img src="data:image/png;base64,{{ payment_chart }}" alt="支付方式图" class="img-fluid">
+            {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-pie-chart fs-1"></i>
+                <p class="mt-2">暂无数据</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="chart-container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="chart-title mb-0"><i class="bi bi-bar-chart-steps"></i> 商品类别排行</h5>
+                <a href="{% url 'sales:chart_download' %}?type=category" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-download"></i>
+                </a>
+            </div>
+            {% if category_chart %}
+            <img src="data:image/png;base64,{{ category_chart }}" alt="商品类别排行图" class="img-fluid">
+            {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-bar-chart fs-1"></i>
+                <p class="mt-2">暂无数据</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="chart-container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="chart-title mb-0"><i class="bi bi-map"></i> 省份销售分布</h5>
+                <a href="{% url 'sales:chart_download' %}?type=province" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-download"></i>
+                </a>
+            </div>
+            {% if province_chart %}
+            <img src="data:image/png;base64,{{ province_chart }}" alt="省份分布图" class="img-fluid">
+            {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-map fs-1"></i>
+                <p class="mt-2">暂无数据</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="chart-container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="chart-title mb-0"><i class="bi bi-clock"></i> 24小时订单分布</h5>
+                <a href="{% url 'sales:chart_download' %}?type=hourly" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-download"></i>
+                </a>
+            </div>
+            {% if hourly_chart %}
+            <img src="data:image/png;base64,{{ hourly_chart }}" alt="时段分布图" class="img-fluid">
+            {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-clock fs-1"></i>
+                <p class="mt-2">暂无数据</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> 关键指标</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>复购率</span>
+                        <strong>{{ user_analysis.repurchase_rate }}%</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" style="width: {{ user_analysis.repurchase_rate }}%"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>总用户数</span>
+                        <strong>{{ user_analysis.total_users }}</strong>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>重复购买用户</span>
+                        <strong>{{ user_analysis.repeat_users }}</strong>
+                    </div>
+                </div>
+                
+                {% if category_analysis.hot %}
+                <hr>
+                <h6><i class="bi bi-fire text-danger"></i> 热销商品</h6>
+                <ul class="list-group list-group-flush">
+                    {% for item in category_analysis.hot %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ item.category }}</span>
+                        <span class="text-success">¥{{ item.sales|floatformat:2 }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                
+                {% if category_analysis.cold %}
+                <hr>
+                <h6><i class="bi bi-snow text-muted"></i> 滞销商品</h6>
+                <ul class="list-group list-group-flush">
+                    {% for item in category_analysis.cold %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ item.category }}</span>
+                        <span class="text-muted">{{ item.orders }}单</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <a href="{% url 'sales:generate_report' %}" class="btn btn-lg btn-primary">
+        <i class="bi bi-file-earmark-pdf"></i> 生成分析报告
+    </a>
+</div>
+{% endblock %}

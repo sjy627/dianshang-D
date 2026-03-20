@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}数据列表 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-database"></i> 数据管理</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'sales:index' %}">首页</a></li>
+            <li class="breadcrumb-item active">数据列表</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="filter-card">
+    <form method="get" class="row g-3">
+        <div class="col-md-2">
+            <label class="form-label">开始日期</label>
+            {{ filter_form.start_date }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">结束日期</label>
+            {{ filter_form.end_date }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">商品类别</label>
+            {{ filter_form.product_category }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">省份</label>
+            {{ filter_form.province }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">支付方式</label>
+            {{ filter_form.payment_method }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">&nbsp;</label>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> 筛选
+                </button>
+                <a href="{% url 'sales:data_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="table-container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <span class="text-muted">共 <strong>{{ total_count }}</strong> 条记录</span>
+        </div>
+        <div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="batchDelete()">
+                <i class="bi bi-trash"></i> 批量删除
+            </button>
+        </div>
+    </div>
+    
+    <form id="batch-form" method="post" action="{% url 'sales:data_batch_delete' %}">
+        {% csrf_token %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th width="30">
+                            <input type="checkbox" class="form-check-input" id="select-all">
+                        </th>
+                        <th>订单号</th>
+                        <th>用户ID</th>
+                        <th>商品类别</th>
+                        <th>下单时间</th>
+                        <th>支付金额</th>
+                        <th>销量</th>
+                        <th>省份</th>
+                        <th>支付方式</th>
+                        <th width="120">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in page_obj %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="form-check-input item-checkbox" name="selected_ids" value="{{ item.id }}">
+                        </td>
+                        <td>{{ item.order_id }}</td>
+                        <td>{{ item.user_id }}</td>
+                        <td>{{ item.product_category }}</td>
+                        <td>{{ item.order_time|date:"Y-m-d H:i" }}</td>
+                        <td class="text-end">¥{{ item.payment_amount|floatformat:2 }}</td>
+                        <td class="text-center">{{ item.quantity }}</td>
+                        <td>{{ item.province }}</td>
+                        <td>{{ item.get_payment_method_display }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'sales:data_detail' item.pk %}" class="btn btn-outline-info" title="查看">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'sales:data_edit' item.pk %}" class="btn btn-outline-primary" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'sales:data_delete' item.pk %}" class="btn btn-outline-danger" title="删除">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            暂无数据
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+    
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="分页">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}">上一页</a>
+            </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}&{{ request.GET.urlencode }}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}">下一页</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('select-all').addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.item-checkbox');
+        checkboxes.forEach(cb => cb.checked = this.checked);
+    });
+    
+    function batchDelete() {
+        const selected = document.querySelectorAll('.item-checkbox:checked');
+        if (selected.length === 0) {
+            alert('请选择要删除的数据');
+            return;
+        }
+        if (confirm(`确定要删除选中的 ${selected.length} 条数据吗？`)) {
+            document.getElementById('batch-form').submit();
+        }
+    }
+</script>
+{% endblock %}

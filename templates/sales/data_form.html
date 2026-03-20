@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-pencil"></i> {{ title }}</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'sales:index' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'sales:data_list' %}">数据列表</a></li>
+            <li class="breadcrumb-item active">{{ title }}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">订单号 *</label>
+                    {{ form.order_id }}
+                    {% if form.order_id.errors %}
+                    <div class="text-danger small">{{ form.order_id.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">用户ID *</label>
+                    {{ form.user_id }}
+                    {% if form.user_id.errors %}
+                    <div class="text-danger small">{{ form.user_id.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">商品类别 *</label>
+                    {{ form.product_category }}
+                    {% if form.product_category.errors %}
+                    <div class="text-danger small">{{ form.product_category.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">商品名称</label>
+                    {{ form.product_name }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">下单时间 *</label>
+                    {{ form.order_time }}
+                    {% if form.order_time.errors %}
+                    <div class="text-danger small">{{ form.order_time.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">支付金额 *</label>
+                    {{ form.payment_amount }}
+                    {% if form.payment_amount.errors %}
+                    <div class="text-danger small">{{ form.payment_amount.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">销量</label>
+                    {{ form.quantity }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">省份</label>
+                    {{ form.province }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">支付方式</label>
+                    {{ form.payment_method }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">是否退货</label>
+                    <div class="form-check mt-2">
+                        {{ form.is_returned }}
+                        <label class="form-check-label" for="id_is_returned">已退货</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> 保存
+                </button>
+                <a href="{% url 'sales:data_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

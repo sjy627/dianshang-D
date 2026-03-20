@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}数据上传 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-upload"></i> 数据上传</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'sales:index' %}">首页</a></li>
+            <li class="breadcrumb-item active">数据上传</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-plus"></i> 上传文件</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_file" class="form-label">选择文件</label>
+                        {{ form.file }}
+                        <div class="form-text">
+                            支持格式: Excel (.xlsx, .xls) 或 CSV (.csv)<br>
+                            文件大小限制: 10MB
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload"></i> 开始上传
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> 文件格式说明</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">上传的文件需包含以下字段（支持中英文列名）:</p>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>字段名</th>
+                            <th>中文名</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>order_id</code></td>
+                            <td>订单号</td>
+                            <td>必填</td>
+                        </tr>
+                        <tr>
+                            <td><code>user_id</code></td>
+                            <td>用户ID</td>
+                            <td>必填</td>
+                        </tr>
+                        <tr>
+                            <td><code>product_category</code></td>
+                            <td>商品类别</td>
+                            <td>必填</td>
+                        </tr>
+                        <tr>
+                            <td><code>order_time</code></td>
+                            <td>下单时间</td>
+                            <td>必填</td>
+                        </tr>
+                        <tr>
+                            <td><code>payment_amount</code></td>
+                            <td>支付金额</td>
+                            <td>必填</td>
+                        </tr>
+                        <tr>
+                            <td><code>quantity</code></td>
+                            <td>销量</td>
+                            <td>可选，默认1</td>
+                        </tr>
+                        <tr>
+                            <td><code>province</code></td>
+                            <td>省份</td>
+                            <td>可选</td>
+                        </tr>
+                        <tr>
+                            <td><code>payment_method</code></td>
+                            <td>支付方式</td>
+                            <td>可选</td>
+                        </tr>
+                        <tr>
+                            <td><code>product_name</code></td>
+                            <td>商品名称</td>
+                            <td>可选</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> 上传历史</h5>
+            </div>
+            <div class="card-body">
+                {% if upload_records %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>文件名</th>
+                                <th>总数</th>
+                                <th>成功</th>
+                                <th>失败</th>
+                                <th>上传时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in upload_records %}
+                            <tr>
+                                <td>{{ record.file_name }}</td>
+                                <td>{{ record.total_rows }}</td>
+                                <td class="text-success">{{ record.success_rows }}</td>
+                                <td class="{% if record.error_rows > 0 %}text-danger{% endif %}">
+                                    {{ record.error_rows }}
+                                </td>
+                                <td>{{ record.uploaded_at|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-inbox fs-1"></i>
+                    <p class="mt-2">暂无上传记录</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
