@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}生成报告 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-file-earmark-plus"></i> 生成分析报告</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'sales:index' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'sales:report_list' %}">报告列表</a></li>
+            <li class="breadcrumb-item active">生成报告</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> 报告设置</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">报告标题</label>
+                        <input type="text" name="title" class="form-control" value="电商销售数据分析报告" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">开始日期</label>
+                            <input type="date" name="start_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">结束日期</label>
+                            <input type="date" name="end_date" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        报告将包含以下内容:
+                        <ul class="mb-0 mt-2">
+                            <li>总体销售概况</li>
+                            <li>时间维度分析（销售趋势、高峰时段）</li>
+                            <li>商品维度分析（热销/滞销商品）</li>
+                            <li>地域维度分析（省份分布）</li>
+                            <li>交易维度分析（支付方式、复购率）</li>
+                            <li>运营建议</li>
+                        </ul>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-file-earmark-pdf"></i> 生成报告
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-list-check"></i> 报告说明</h5>
+            </div>
+            <div class="card-body">
+                <h6><i class="bi bi-1-circle"></i> 数据范围</h6>
+                <p class="text-muted">报告将基于选定日期范围内的销售数据进行分析。请确保该时间段内有足够的数据量。</p>
+                
+                <h6><i class="bi bi-2-circle"></i> 分析维度</h6>
+                <ul class="text-muted">
+                    <li><strong>时间维度:</strong> 日/周/月销售趋势、24小时高峰时段</li>
+                    <li><strong>商品维度:</strong> 类别排行、热销/滞销识别</li>
+                    <li><strong>用户维度:</strong> 省份分布、客单价分析</li>
+                    <li><strong>交易维度:</strong> 支付方式占比、复购率</li>
+                </ul>
+                
+                <h6><i class="bi bi-3-circle"></i> 输出格式</h6>
+                <p class="text-muted">报告将以PDF格式输出，包含可视化图表和文字分析。</p>
+                
+                <h6><i class="bi bi-4-circle"></i> 运营建议</h6>
+                <p class="text-muted">系统将根据数据分析结果自动生成运营建议，帮助优化销售策略。</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const today = new Date();
+    const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+    
+    document.querySelector('input[name="end_date"]').value = today.toISOString().split('T')[0];
+    document.querySelector('input[name="start_date"]').value = thirtyDaysAgo.toISOString().split('T')[0];
+</script>
+{% endblock %}

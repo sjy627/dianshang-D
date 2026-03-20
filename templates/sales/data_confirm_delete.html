@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}删除确认 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-trash"></i> 删除确认</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'sales:index' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'sales:data_list' %}">数据列表</a></li>
+            <li class="breadcrumb-item active">删除确认</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i>
+            确定要删除以下数据吗？此操作不可恢复！
+        </div>
+        
+        <table class="table">
+            <tr>
+                <th width="120">订单号</th>
+                <td>{{ sales_data.order_id }}</td>
+            </tr>
+            <tr>
+                <th>用户ID</th>
+                <td>{{ sales_data.user_id }}</td>
+            </tr>
+            <tr>
+                <th>商品类别</th>
+                <td>{{ sales_data.product_category }}</td>
+            </tr>
+            <tr>
+                <th>下单时间</th>
+                <td>{{ sales_data.order_time|date:"Y-m-d H:i" }}</td>
+            </tr>
+            <tr>
+                <th>支付金额</th>
+                <td>¥{{ sales_data.payment_amount|floatformat:2 }}</td>
+            </tr>
+        </table>
+        
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> 确认删除
+            </button>
+            <a href="{% url 'sales:data_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> 取消
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}
